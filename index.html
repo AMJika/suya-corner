@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1c0f0a">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#1c0f0a">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Suya Corner">
 <title>Suya Corner</title>
@@ -9,6 +9,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fbf4ee,#130c09);--card:light-dark(#fff,#21150f);--soft:light-dark(#f6e9df,#2d1d15);--ink:light-dark(#22140f,#f7ece5);--mute:light-dark(#7a6458,#b79e90);--line:light-dark(#ecd9cc,#3b2a21);--em:#e8501c;--em2:#ff8a3d;--good:light-dark(#0b8a63,#3fd19d);--bad:light-dark(#c4213a,#ff6b82);--sh:0 1px 2px #0000000d,0 8px 24px -12px #5a2a1040}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}button,input,select,label,a{touch-action:manipulation}input,select{font-size:max(16px,1em)!important}
 html,body{overflow-x:hidden}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:600}
