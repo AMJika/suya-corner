@@ -555,13 +555,16 @@ function lockPaint(msg,err){
 }
 function lockShow(mode){
   lk={mode:mode||(LOCK.get()?'open':'set'),code:'',first:''};
+  if(lk.mode==='open')localStorage.removeItem(UKEY);
   $('#lkf').hidden=true;$('#lkp').hidden=false;$('#lock').hidden=false;document.body.style.overflow='hidden';
   const k=[1,2,3,4,5,6,7,8,9,lk.mode==='open'?'Forgot?':(LOCK.get()?'Cancel':''),0,'⌫'];
   $('#lkp').innerHTML=k.map(v=>v===''?'<span></span>':`<button class="${typeof v==='number'?'':'t'}" data-k="${v}" aria-label="${v==='⌫'?'Delete':v}">${v}</button>`).join('');
   $('#lkp').querySelectorAll('button').forEach(b=>b.onclick=()=>lockKey(b.dataset.k));
   lockPaint();
 }
-function lockHide(){$('#lock').hidden=true;document.body.style.overflow='';lockedAt=0}
+const UKEY='suyacorner:unlocked', AWAY=120000;
+const seen=()=>{if($('#lock').hidden)LS.set(UKEY,{t:Date.now()})};
+function lockHide(){$('#lock').hidden=true;document.body.style.overflow='';lockedAt=0;seen()}
 function lockFail(msg){lk.code='';const d=$('#lkd');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');navigator.vibrate?.(120);lockPaint(msg,true)}
 async function lockKey(k){
   if(k==='⌫'){lk.code=lk.code.slice(0,-1);return lockPaint()}
@@ -586,10 +589,13 @@ function lockForgot(){
 addEventListener('keydown',e=>{if($('#lock').hidden||!$('#lkf').hidden)return;if(/^\d$/.test(e.key))lockKey(e.key);else if(e.key==='Backspace')lockKey('⌫')});
 // lock again after the app sits in the background for 2 minutes
 let lockedAt=0;
-document.addEventListener('visibilitychange',()=>{if(document.hidden)lockedAt=Date.now();else if(LOCK.get()&&lockedAt&&Date.now()-lockedAt>120000&&$('#lock').hidden)lockShow('open')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){lockedAt=Date.now();seen()}else if(LOCK.get()&&lockedAt&&Date.now()-lockedAt>AWAY&&$('#lock').hidden)lockShow('open')});
+// stay unlocked through a refresh; lock again only after 2 minutes away or "Lock now"
+addEventListener('pagehide',seen);setInterval(()=>{if(!document.hidden)seen()},20000);
+const stillIn=()=>{const u=LS.get(UKEY);return !!u&&Date.now()-u.t<AWAY};
 
 /* ---------- start ---------- */
-loadLocal();render();status();lockShow();
+loadLocal();render();status();if(LOCK.get()&&!stillIn())lockShow();
 addEventListener('storage',e=>{if(e.key===KEY){loadLocal();if(!editing())keep(render)}});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
