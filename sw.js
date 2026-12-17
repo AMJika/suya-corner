@@ -1,6 +1,6 @@
 // Suya Corner offline support: keeps the app and the Excel tool on the phone.
 // When you change index.html, bump VERSION so phones pick up the new copy.
-const VERSION = 'suya-corner-v5';
+const VERSION = 'suya-corner-v6';
 const PRECACHE = [
   './', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
   'https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js'

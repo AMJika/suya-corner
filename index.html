@@ -522,10 +522,24 @@ function renderSettings(){
   <section class="card sec"><h3>Entry code</h3><p class="mute" style="margin:4px 0 12px">A 4-digit code asked when the app opens (starts as 5553). It keeps casual eyes out; it is not strong security.</p>
    <div class="grid2"><label class="f">Welcome name<input data-s="greet" value="${esc(S.greet)}"></label></div>
    <div class="chips" style="margin-top:12px"><button class="chip" id="lkc">${LOCK.get()?'Change code':'Set a code'}</button>${LOCK.get()?'<button class="chip" id="lko">Turn code off</button>':''}<button class="chip" id="lkn">Lock now</button></div></section>
+  <section class="card sec"><h3>Import from Claude</h3><p class="mute" style="margin:4px 0 12px">Send photos of a paper sheet to Claude and you get back an import file. Open it here, or paste its text. You see the results before anything is saved, and it replaces that month's markets.</p>
+   <div class="chips"><label class="chip" style="display:inline-flex;align-items:center;cursor:pointer;border:1px solid var(--line)">Open import file<input type="file" id="imf" accept=".json,application/json,text/plain" style="display:none"></label><button class="chip" id="imp">Paste text</button></div>
+   <div id="immsg" style="margin-top:10px"></div></section>
   <section class="card sec"><h3>Backup</h3><p class="mute" style="margin:4px 0 12px">Records live only on this phone. Download a backup every week or two and keep it somewhere safe (WhatsApp it to yourself, Google Drive). If the phone is lost or the browser is cleared, restore from it.</p>
    <div class="chips"><button class="chip" id="bk">Download backup</button><label class="chip" style="display:inline-flex;align-items:center;cursor:pointer;border:1px solid var(--line)">Restore from backup<input type="file" id="rs" accept=".json,application/json" style="display:none"></label></div>
    <div id="rsmsg" style="margin-top:10px"></div>
    <p class="mute" style="font-size:14px;margin-bottom:0">Last saved: ${esc((LS.get(KEY)?.saved||'').replace('T',' ').slice(0,16))} · Last backup: ${esc(LS.get(BKEY)||'never')}</p></section>`;
+  const imShow=t=>{let d;try{d=JSON.parse(t)}catch(x){d=null}
+    if(!d||d.app!=='suya-corner'||d.kind!=='import'||!/^\d{4}-\d\d$/.test(d.month||'')||!Array.isArray(d.markets)){$('#immsg').innerHTML='<div class="hint">That is not a Suya Corner import.</div>';return}
+    const ms=d.markets.map((x,i)=>({id:'m'+Date.now().toString(36)+i,month:d.month,closed:x.closed!==false,days:x.days.map(y=>({date:y.date,buy:{suya:0,agric:0,local:0,...y.buy},price:{...S.prices,...y.price},ex:y.ex||[],sale:{suya:0,agric:0,local:0,...y.sale},debts:y.debts||[],left:{suya:0,agric:0,local:0,...y.left},note:y.note||''}))}));
+    const old=inMonthOf(d.month).length, hadSum=!!(MON[d.month]?.past||[]).length;
+    $('#immsg').innerHTML=`<div class="hint"><b>${esc(monthName(d.month))}</b>: ${ms.length} market${ms.length==1?'':'s'}, ${ms.reduce((s,m)=>s+m.days.length,0)} days.<br>${ms.map((m,i)=>`Market ${i+1}: profit ${fmt(mTot(m).p)}`).join(' · ')}<br>${old||hadSum?`This replaces ${old?old+' market'+(old==1?'':'s'):''}${old&&hadSum?' and ':''}${hadSum?'the summary from your old Excel':''} in ${esc(monthName(d.month))}.<br>`:''}<button class="pri" id="imy" style="margin-top:8px">Add to app</button> <button id="imn">Cancel</button></div>`;
+    $('#imn').onclick=()=>$('#immsg').innerHTML='';
+    $('#imy').onclick=()=>{inMonthOf(d.month).forEach(m=>delete M[m.id]);ms.forEach(m=>M[m.id]=m);
+      const mo=MON[d.month];if(mo){delete mo.past;mo.debts=(mo.debts||[]).filter(e=>e.src!=='From Excel')}
+      saveAll();month=d.month;view='month';cur=null;toast(monthName(d.month)+' imported');render();scrollTo(0,0)}};
+  $('#imf').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(imShow);e.target.value=''};
+  $('#imp').onclick=()=>{$('#immsg').innerHTML='<textarea id="imt" rows="5" style="width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--card);font-size:16px" placeholder="Paste the import text here"></textarea><button class="pri" id="imgo" style="margin-top:8px">Check it</button>';$('#imgo').onclick=()=>imShow($('#imt').value)};
   $('#lkc').onclick=()=>lockShow('set');$('#lkn').onclick=()=>lockShow();
   if($('#lko'))$('#lko').onclick=()=>{if(confirm('Turn the entry code off? The app will open straight to your records.')){LOCK.set(null);toast('Code off');render()}};
   $('#bk').onclick=backup;
