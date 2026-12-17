@@ -4,7 +4,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Suya Corner">
 <title>Suya Corner</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fbf4ee,#130c09);--card:light-dark(#fff,#21150f);--soft:light-dark(#f6e9df,#2d1d15);--ink:light-dark(#22140f,#f7ece5);--mute:light-dark(#7a6458,#b79e90);--line:light-dark(#ecd9cc,#3b2a21);--em:#e8501c;--em2:#ff8a3d;--good:light-dark(#0b8a63,#3fd19d);--bad:light-dark(#c4213a,#ff6b82);--sh:0 1px 2px #0000000d,0 8px 24px -12px #5a2a1040}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -202,7 +202,9 @@ const KEY='suyacorner:v1';
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 let saveT;
 const saveAll=()=>{const ok=LS.set(KEY,{M,MON,S,saved:new Date().toISOString()});st(ok?'Saved on this phone':'Could not save — phone storage full?')};
-function persist(){clearTimeout(saveT);saveT=setTimeout(saveAll,300)}
+function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{saveT=0;saveAll()},300)}
+const flush=()=>{if(saveT){clearTimeout(saveT);saveT=0;saveAll()}};
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 function remove(){persist()}
 function status(){st('Saved on this phone')}
 function loadLocal(){
@@ -323,7 +325,11 @@ function stockHint(m,i){
 /* ---------- shell ---------- */
 const monthName=ym=>new Date(ym+'-15').toLocaleString('en-GB',{month:'long',year:'numeric'});
 function shiftMonth(k){const [y,mo]=month.split('-').map(Number);const t=new Date(y,mo-1+k,15);month=`${t.getFullYear()}-${pad(t.getMonth()+1)}`;cur=null;render()}
+let fromPop=false;
 function render(){
+  const hk=view+'|'+(cur||'');
+  if(!fromPop&&history.state?.k!==hk)history[history.state?'pushState':'replaceState']({k:hk},'');
+  fromPop=false;
   $('#ml').textContent=monthName(month);
   document.querySelectorAll('.bar button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view));
   $('#monbox').classList.toggle('hide',view==='overview'||view==='settings'||(view==='markets'&&!!cur&&!!M[cur]));
@@ -334,12 +340,16 @@ function render(){
   cur=null;renderList();
 }
 const keep=f=>{const y=scrollY;f();scrollTo(0,y)};
+addEventListener('popstate',e=>{const k=e.state?.k;if(!k)return;const [v,c]=k.split('|');view=v;cur=c&&M[c]?c:null;fromPop=true;render();scrollTo(0,0)});
 
 /* ---------- markets list ---------- */
+const BKEY='suyacorner:lastBackup';
+function backup(){flush();download('suya-corner-backup-'+today+'.json',new Blob([JSON.stringify({app:'suya-corner',v:1,M,MON,S},null,1)],{type:'application/json'}));LS.set(BKEY,today);toast('Backup saved — keep it safe (WhatsApp it to yourself)');if(view==='markets')keep(render)}
+const backupDue=()=>{const l=LS.get(BKEY);return Object.keys(M).length>0&&(!l||(new Date(today)-new Date(l))/864e5>=14)};
 function renderList(){
   const ms=inMonth(), done=ms.filter(m=>m.closed), run=ms.filter(m=>!m.closed), prof=done.reduce((s,m)=>s+mTot(m).p,0);
   const lr=run.at(-1);
-  app.innerHTML=`${lr?`<button class="banner" data-id="${esc(lr.id)}"><span class="dot"></span><span><b>Continue market ${numOf(lr)}</b><br><span>Day ${lr.days.length} · ${shortD(lr.days.at(-1).date)} · sales so far ${fmt(lr.days.reduce((s,d)=>s+sales(d),0))}</span></span><b>→</b></button>`:''}
+  app.innerHTML=`${backupDue()?`<div class="hint row" style="justify-content:space-between"><span><b>Time for a backup.</b> Records live only on this phone.</span><button class="pri" id="bkn" style="min-height:40px">Back up now</button></div>`:''}${lr?`<button class="banner" data-id="${esc(lr.id)}"><span class="dot"></span><span><b>Continue market ${numOf(lr)}</b><br><span>Day ${lr.days.length} · ${shortD(lr.days.at(-1).date)} · sales so far ${fmt(lr.days.reduce((s,d)=>s+sales(d),0))}</span></span><b>→</b></button>`:''}
   <div class="kpis">
    <div class="card kpi hot"><span>Profit this month</span><b>${fmt(prof)}</b></div>
    <div class="card kpi"><span>Markets sold out</span><b>${done.length}</b></div>
@@ -351,6 +361,7 @@ function renderList(){
     <div class="spark">${ss.map(v=>`<i style="height:${v/mx*100}%"></i>`).join('')}</div>
     <span class="mute" style="font-size:14px">${shortD(m.days[0]?.date)}${m.days.length>1?' – '+shortD(m.days.at(-1).date):''} · ${m.days.length} day${m.days.length==1?'':'s'} · started with ${fmt(t.cap)}</span></button>`}).join('')}</div>
   ${ms.length?'':`<div class="card" style="text-align:center;padding:40px 18px"><h3>No markets in ${esc(monthName(month))} yet</h3><p class="mute">Tap “Start new market” to record the first day.</p></div>`}`;
+  if($('#bkn'))$('#bkn').onclick=backup;
   $('#new').onclick=()=>{const id='m'+Date.now().toString(36);const m={id,month,closed:false,days:[newDay()]};M[id]=m;persist('markets/'+id,m);cur=id;render();scrollTo(0,0)};
   app.querySelectorAll('.mcard,.banner').forEach(b=>b.onclick=()=>{cur=b.dataset.id;render();scrollTo(0,0)});
 }
@@ -507,16 +518,16 @@ function renderSettings(){
   app.innerHTML=`<h2>Settings</h2><section class="card"><h3>Prices for new days</h3><p class="mute">Each day keeps its own prices, so changing these doesn't change past days.</p><div class="grid2">
   ${ITEMS.map(([k,l,u])=>`<label class="f">${l} per ${u==='kg'?'kg':'bird'}<span class="money"><input type="number" inputmode="numeric" data-pr="${k}" value="${N(S.prices[k])}"></span></label>`).join('')}</div></section>
   <section class="card sec"><h3>Partners and rent</h3><div class="grid2" style="margin-top:12px">${f.map(([k,l,t])=>`<label class="f">${l}<input type="${t}" data-s="${k}" value="${esc(S[k])}"></label>`).join('')}</div></section>
-  <section class="card sec"><h3>Entry code</h3><p class="mute" style="margin:4px 0 12px">A 4-digit code asked when the app opens. It keeps casual eyes out; it is not strong security.</p>
+  <section class="card sec"><h3>Entry code</h3><p class="mute" style="margin:4px 0 12px">A 4-digit code asked when the app opens (starts as 5553). It keeps casual eyes out; it is not strong security.</p>
    <div class="grid2"><label class="f">Welcome name<input data-s="greet" value="${esc(S.greet)}"></label></div>
    <div class="chips" style="margin-top:12px"><button class="chip" id="lkc">${LOCK.get()?'Change code':'Set a code'}</button>${LOCK.get()?'<button class="chip" id="lko">Turn code off</button>':''}<button class="chip" id="lkn">Lock now</button></div></section>
   <section class="card sec"><h3>Backup</h3><p class="mute" style="margin:4px 0 12px">Records live only on this phone. Download a backup every week or two and keep it somewhere safe (WhatsApp it to yourself, Google Drive). If the phone is lost or the browser is cleared, restore from it.</p>
    <div class="chips"><button class="chip" id="bk">Download backup</button><label class="chip" style="display:inline-flex;align-items:center;cursor:pointer;border:1px solid var(--line)">Restore from backup<input type="file" id="rs" accept=".json,application/json" style="display:none"></label></div>
    <div id="rsmsg" style="margin-top:10px"></div>
-   <p class="mute" style="font-size:14px;margin-bottom:0">Last saved: ${esc((LS.get(KEY)?.saved||'').replace('T',' ').slice(0,16))}</p></section>`;
+   <p class="mute" style="font-size:14px;margin-bottom:0">Last saved: ${esc((LS.get(KEY)?.saved||'').replace('T',' ').slice(0,16))} · Last backup: ${esc(LS.get(BKEY)||'never')}</p></section>`;
   $('#lkc').onclick=()=>lockShow('set');$('#lkn').onclick=()=>lockShow();
   if($('#lko'))$('#lko').onclick=()=>{if(confirm('Turn the entry code off? The app will open straight to your records.')){LOCK.set(null);toast('Code off');render()}};
-  $('#bk').onclick=()=>{download('suya-corner-backup-'+today+'.json',new Blob([JSON.stringify({app:'suya-corner',v:1,M,MON,S},null,1)],{type:'application/json'}));toast('Backup saved')};
+  $('#bk').onclick=backup;
   $('#rs').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{let d;try{d=JSON.parse(t)}catch(x){d=null}
     if(!d||d.app!=='suya-corner'||typeof d.M!=='object'||typeof d.MON!=='object'){$('#rsmsg').innerHTML='<div class="hint">That file is not a Suya Corner backup.</div>';return}
     $('#rsmsg').innerHTML=`<div class="hint">Replace everything on this phone with the backup (${Object.keys(d.M).length} markets, ${Object.keys(d.MON).length} months)? <button class="pri" id="rsy">Replace</button> <button id="rsn">Cancel</button></div>`;
@@ -529,8 +540,9 @@ $('#pm').onclick=()=>shiftMonth(-1);$('#nm').onclick=()=>shiftMonth(1);
 const editing=()=>app.contains(document.activeElement)&&document.activeElement.tagName==='INPUT';
 
 /* ---------- entry code (a gate, not real security) ---------- */
-const LKEY='suyacorner:lock';
-const LOCK={get:()=>LS.get(LKEY),set:v=>v?LS.set(LKEY,v):localStorage.removeItem(LKEY)};
+const LKEY='suyacorner:lock2', DEF_LOCK={h:'f1dabebb5aba18ece6ac0edf7629233ea6a894bfa9ccac7537bc94cf5d0472e0'};
+try{localStorage.removeItem('suyacorner:lock')}catch(e){}
+const LOCK={get:()=>{const v=LS.get(LKEY);return v?.off?null:(v||DEF_LOCK)},set:v=>LS.set(LKEY,v||{off:true})};
 async function hashCode(c){const t='suya-corner:'+c;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const ch of t)h=(h*33^ch.charCodeAt(0))>>>0;return 'x'+h}}
 let lk={mode:'open',code:'',first:''};
 const hello=()=>{const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'};
