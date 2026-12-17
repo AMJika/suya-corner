@@ -380,7 +380,7 @@ function dayHTML(m,d,i){
    <span class="res" data-c="res"></span></div>
   <div class="blk"><h4><em>1</em>${i?'Restock for today':'Stock to start the market'}</h4>
    ${i?`<div class="hint" data-c="stock">${stockHint(m,i)}</div>`:''}
-   <div class="items">${ITEMS.map(([k,l,un])=>`<div class="item"><div class="nm">${ICON[k]}${l}</div>${stepper('buy.'+k,d.buy[k],1,l+' '+un)}
+   <div class="items">${ITEMS.map(([k,l,un])=>`<div class="item"><div class="nm">${ICON[k]}${l}</div>${stepper('buy.'+k,d.buy[k],k==='suya'?0.5:1,l+' '+un)}
     <div class="price"><small>${un} ×</small><span class="money" style="flex:1"><input type="number" inputmode="numeric" data-p="price.${k}" value="${N(d.price[k])}" aria-label="${l} price"></span></div></div>`).join('')}</div></div>
   <div class="blk"><h4><em>2</em>Expenses</h4>
    <div class="lines">${d.ex.map((e,j)=>`<div><input data-p="ex.${j}.l" value="${esc(e.l)}" aria-label="Expense name"><div class="money"><input type="number" inputmode="numeric" data-p="ex.${j}.a" value="${N(e.a)||''}" aria-label="Amount"></div><button class="x" data-a="delex" data-j="${j}" aria-label="Remove expense">✕</button></div>`).join('')}</div>
