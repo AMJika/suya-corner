@@ -1,6 +1,8 @@
 # Suya Corner
 
-Market book for the suya & chicken business. It works offline and installs on your phone like an app.
+A simple market book for a small suya and chicken stall. Record each market day's purchases, expenses, sales, debts and leftover stock. It works out the daily drop, each market's profit and the monthly partner split, and exports to Excel, CSV or PDF.
+
+It works offline and installs on your phone like an app. All records stay on the phone; nothing is sent anywhere. A 4-digit entry code keeps casual eyes out (it is not strong security).
 
 ## Put it online with GitHub Pages (one time, about 10 minutes)
 

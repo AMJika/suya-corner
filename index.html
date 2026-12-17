@@ -9,7 +9,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fbf4ee,#130c09);--card:light-dark(#fff,#21150f);--soft:light-dark(#f6e9df,#2d1d15);--ink:light-dark(#22140f,#f7ece5);--mute:light-dark(#7a6458,#b79e90);--line:light-dark(#ecd9cc,#3b2a21);--em:#e8501c;--em2:#ff8a3d;--good:light-dark(#0b8a63,#3fd19d);--bad:light-dark(#c4213a,#ff6b82);--sh:0 1px 2px #0000000d,0 8px 24px -12px #5a2a1040}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+html,body{overflow-x:hidden}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:600}
 button:active{transform:scale(.97)}
@@ -115,7 +115,25 @@ h3{margin:0;font-size:19px;font-weight:700}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 label.f{display:grid;gap:4px;font-weight:600;font-size:15px}
 .sec{margin-top:22px}
-@media(max-width:640px){.hw{grid-template-columns:auto minmax(0,1fr) auto}.tools{grid-column:1/-1}.tools:has(.mon.hide){display:none}.mon{flex:1;justify-content:space-between}.mon.hide{display:none}.art{width:150px;opacity:.5}.blk,.dh{padding-inline:14px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.olist{display:none;gap:10px}
+.orow{display:grid;gap:8px;width:100%;text-align:left;padding:14px;background:var(--soft);border:0;border-radius:16px;min-height:0}
+.orow .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.orow .h b{font-size:17px}.orow .h strong{font-size:19px;font-variant-numeric:tabular-nums}
+.orow dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}.orow dt{font-size:12px;color:var(--mute);font-weight:500}.orow dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+#lock{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 90% at 80% 0%,#5a1d0c 0%,#1c0f0a 60%);color:#fff;display:grid;place-items:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));overflow:auto}
+#lock[hidden]{display:none}
+#lock .in{width:min(100%,340px);display:grid;justify-items:center;gap:6px;text-align:center}
+#lock .logo{width:64px;height:64px;border-radius:18px;margin-bottom:8px}#lock .logo svg{width:44px;height:44px}
+#lock h2{margin:4px 0 0;font-size:28px}#lock h2 span{color:var(--em2)}
+#lock p{margin:0;color:#ffd8c4;font-size:15px;min-height:22px}
+#lock p.err{color:#ff8fa1}
+.dots{display:flex;gap:16px;margin:18px 0 22px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #ffd8c4;transition:background .15s}.dots i.on{background:var(--em2);border-color:var(--em2)}
+.dots.shake{animation:shake .35s}@keyframes shake{25%{translate:-10px}50%{translate:10px}75%{translate:-6px}}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px 22px}
+.pad button{width:72px;height:72px;border-radius:50%;border:0;background:#ffffff1a;color:#fff;font-size:28px;font-weight:600;padding:0}
+.pad button:active{background:#ffffff40}.pad .t{background:none;font-size:14px;color:#ffd8c4}
+#lock .fg{display:grid;gap:8px;width:100%;margin-top:14px}#lock .fg input{background:#ffffff14;border-color:#ffffff33;color:#fff;text-align:center}
+@media(max-width:640px){.hw{grid-template-columns:auto minmax(0,1fr) auto}.tools{grid-column:1/-1}.tools:has(.mon.hide){display:none}.mon{flex:1;justify-content:space-between;background:#2a140c;box-shadow:0 0 0 1px #ffffff14}.mon.hide{display:none}.art{width:104px;top:-14px;right:-6px;opacity:.4}.otab{display:none}.olist{display:grid}.blk,.dh{padding-inline:14px}
  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi.hot{grid-column:1/-1}.kpi{padding:12px 14px}
  .items{grid-template-columns:minmax(0,1fr);gap:8px}
  .item{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;padding:10px}
@@ -143,6 +161,11 @@ label.f{display:grid;gap:4px;font-weight:600;font-size:15px}
  <g fill="#ffb36b" opacity=".8"><circle cx="52" cy="64" r="3"/><circle cx="98" cy="62" r="2.5"/><circle cx="142" cy="66" r="3"/><circle cx="188" cy="63" r="2.5"/><circle cx="64" cy="78" r="2"/><circle cx="108" cy="80" r="2"/><circle cx="152" cy="78" r="2"/><circle cx="196" cy="80" r="2"/></g>
  <g fill="#3fae4f"><circle cx="79" cy="72" r="5"/><circle cx="167" cy="72" r="5"/></g><circle cx="123" cy="72" r="5" fill="#e23b2e"/></g>
 </svg></div></header>
+<div id="lock" hidden><div class="in">
+<div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><line x1="3" y1="27" x2="29" y2="5" stroke="#d9b38c" stroke-width="2" stroke-linecap="round"/><rect x="7" y="17" width="8" height="8" rx="2.5" transform="rotate(-40 11 21)" fill="#c2541f"/><rect x="13" y="12" width="8" height="8" rx="2.5" transform="rotate(-40 17 16)" fill="#ff8a3d"/><rect x="19" y="7" width="8" height="8" rx="2.5" transform="rotate(-40 23 11)" fill="#c2541f"/></svg></div>
+<h2 id="lkh"></h2><p id="lkm"></p>
+<div class="dots" id="lkd" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="pad" id="lkp"></div><div class="fg" id="lkf" hidden></div></div></div>
 <main id="app"></main>
 <nav class="bar" aria-label="Sections">
 <button data-v="markets"><svg viewBox="0 0 24 24"><path d="M12 3c1 3 4 4.5 4 8a4 4 0 0 1-8 0c0-1.5.7-2.5 1.5-3.2C10 9.5 11 11 12 11c0-3-1-5 0-8z"/><path d="M4 21h16"/></svg>Markets</button>
@@ -169,7 +192,7 @@ const ICON={
 const ITEMS=[['suya','Suya beef','kg'],['agric','Agric chicken','birds'],['local','Local chicken','birds']];
 const WHO=()=>[S.nameA,S.nameB,'Customer'], WHAT=['Beef','Agric','Local','Cash','Other'];
 const COL=w=>w===S.nameA?'#0b8a63':w===S.nameB?'#e8501c':'#7a6458';
-let S={prices:{suya:7500,agric:9000,local:4000},base:3200,rent:20000,shareA:40,nameA:'Abbas',nameB:'Mahmud'};
+let S={prices:{suya:7500,agric:9000,local:4000},base:3200,rent:20000,shareA:40,nameA:'Abbas',nameB:'Mahmud',greet:'AMJika'};
 let M={}, MON={}, db=null, view='markets', cur=null, month=today.slice(0,7);
 const st=t=>{$('#st').textContent=t;$('#st').className=t==='Saved on this phone'?'ok':''};
 let toastT;const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)};
@@ -468,9 +491,11 @@ function renderOverview(){
    <div class="card kpi"><span>Rent paid</span><b>${fmt(real.length*N(S.rent))}</b></div></div>
   <section class="card"><h3>Profit by month</h3><p class="mute" style="margin:2px 0 0;font-size:14px">Tap a month to open it.</p>
    ${real.length?chartHTML(real.map(r=>({l:shortM(r.ym),p:r.total,go:r.ym}))):'<p class="mute">No months yet.</p>'}</section>
-  <section class="card sec"><div class="scroll"><table style="min-width:620px;border-collapse:collapse;width:100%">
+  <section class="card sec"><div class="scroll otab"><table style="min-width:620px;border-collapse:collapse;width:100%">
    <thead><tr>${['Month','Markets','Profit','After rent',S.nameA+' take home',S.nameB+' take home'].map((h,i)=>`<th style="text-align:${i>1?'right':'left'};padding:10px 8px;border-bottom:2px solid var(--line);font-size:14px;color:var(--mute)">${esc(h)}</th>`).join('')}</tr></thead>
-   <tbody>${rows.slice().reverse().map(r=>`<tr data-go="${esc(r.ym)}" style="cursor:pointer">${[`<b>${esc(monthName(r.ym))}</b>${r.sample?' <span class="pill">Sample</span>':''}`,r.items.length,fmt(r.total),fmt(r.share),fmt(r.thA),fmt(r.thB)].map((v,i)=>`<td style="text-align:${i>1?'right':'left'};padding:12px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums">${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
+   <tbody>${rows.slice().reverse().map(r=>`<tr data-go="${esc(r.ym)}" style="cursor:pointer">${[`<b>${esc(monthName(r.ym))}</b>${r.sample?' <span class="pill">Sample</span>':''}`,r.items.length,fmt(r.total),fmt(r.share),fmt(r.thA),fmt(r.thB)].map((v,i)=>`<td style="text-align:${i>1?'right':'left'};padding:12px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums">${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+   <div class="olist">${rows.slice().reverse().map(r=>`<button class="orow" data-go="${esc(r.ym)}"><div class="h"><b>${esc(monthName(r.ym))}${r.sample?' <span class="pill">Sample</span>':''}</b><strong>${fmt(r.total)}</strong></div>
+    <dl><div><dt>Markets</dt><dd>${r.items.length}</dd></div><div><dt>${esc(S.nameA)}</dt><dd>${fmt(r.thA)}</dd></div><div><dt>${esc(S.nameB)}</dt><dd>${fmt(r.thB)}</dd></div></dl></button>`).join('')}</div></section>
   ${expBtns('all')}`;
   bindExport(allMonths());
   app.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>{month=el.dataset.go;view='month';render();scrollTo(0,0)});
@@ -482,10 +507,15 @@ function renderSettings(){
   app.innerHTML=`<h2>Settings</h2><section class="card"><h3>Prices for new days</h3><p class="mute">Each day keeps its own prices, so changing these doesn't change past days.</p><div class="grid2">
   ${ITEMS.map(([k,l,u])=>`<label class="f">${l} per ${u==='kg'?'kg':'bird'}<span class="money"><input type="number" inputmode="numeric" data-pr="${k}" value="${N(S.prices[k])}"></span></label>`).join('')}</div></section>
   <section class="card sec"><h3>Partners and rent</h3><div class="grid2" style="margin-top:12px">${f.map(([k,l,t])=>`<label class="f">${l}<input type="${t}" data-s="${k}" value="${esc(S[k])}"></label>`).join('')}</div></section>
+  <section class="card sec"><h3>Entry code</h3><p class="mute" style="margin:4px 0 12px">A 4-digit code asked when the app opens. It keeps casual eyes out; it is not strong security.</p>
+   <div class="grid2"><label class="f">Welcome name<input data-s="greet" value="${esc(S.greet)}"></label></div>
+   <div class="chips" style="margin-top:12px"><button class="chip" id="lkc">${LOCK.get()?'Change code':'Set a code'}</button>${LOCK.get()?'<button class="chip" id="lko">Turn code off</button>':''}<button class="chip" id="lkn">Lock now</button></div></section>
   <section class="card sec"><h3>Backup</h3><p class="mute" style="margin:4px 0 12px">Records live only on this phone. Download a backup every week or two and keep it somewhere safe (WhatsApp it to yourself, Google Drive). If the phone is lost or the browser is cleared, restore from it.</p>
    <div class="chips"><button class="chip" id="bk">Download backup</button><label class="chip" style="display:inline-flex;align-items:center;cursor:pointer;border:1px solid var(--line)">Restore from backup<input type="file" id="rs" accept=".json,application/json" style="display:none"></label></div>
    <div id="rsmsg" style="margin-top:10px"></div>
    <p class="mute" style="font-size:14px;margin-bottom:0">Last saved: ${esc((LS.get(KEY)?.saved||'').replace('T',' ').slice(0,16))}</p></section>`;
+  $('#lkc').onclick=()=>lockShow('set');$('#lkn').onclick=()=>lockShow();
+  if($('#lko'))$('#lko').onclick=()=>{if(confirm('Turn the entry code off? The app will open straight to your records.')){LOCK.set(null);toast('Code off');render()}};
   $('#bk').onclick=()=>{download('suya-corner-backup-'+today+'.json',new Blob([JSON.stringify({app:'suya-corner',v:1,M,MON,S},null,1)],{type:'application/json'}));toast('Backup saved')};
   $('#rs').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{let d;try{d=JSON.parse(t)}catch(x){d=null}
     if(!d||d.app!=='suya-corner'||typeof d.M!=='object'||typeof d.MON!=='object'){$('#rsmsg').innerHTML='<div class="hint">That file is not a Suya Corner backup.</div>';return}
@@ -498,8 +528,56 @@ document.querySelectorAll('.bar button').forEach(b=>b.onclick=()=>{const same=vi
 $('#pm').onclick=()=>shiftMonth(-1);$('#nm').onclick=()=>shiftMonth(1);
 const editing=()=>app.contains(document.activeElement)&&document.activeElement.tagName==='INPUT';
 
+/* ---------- entry code (a gate, not real security) ---------- */
+const LKEY='suyacorner:lock';
+const LOCK={get:()=>LS.get(LKEY),set:v=>v?LS.set(LKEY,v):localStorage.removeItem(LKEY)};
+async function hashCode(c){const t='suya-corner:'+c;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const ch of t)h=(h*33^ch.charCodeAt(0))>>>0;return 'x'+h}}
+let lk={mode:'open',code:'',first:''};
+const hello=()=>{const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'};
+function lockPaint(msg,err){
+  const g=esc(S.greet||S.nameA);
+  $('#lkh').innerHTML=lk.mode==='open'?`Welcome back, <span>${g}</span>`:lk.mode==='set'?'Choose a 4-digit code':'Type it again';
+  $('#lkm').textContent=msg??(lk.mode==='open'?hello()+' — enter your code':lk.mode==='set'?'You will type this each time you open the app':'To make sure it is right');
+  $('#lkm').className=err?'err':'';
+  $('#lkd').querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i<lk.code.length));
+}
+function lockShow(mode){
+  lk={mode:mode||(LOCK.get()?'open':'set'),code:'',first:''};
+  $('#lkf').hidden=true;$('#lkp').hidden=false;$('#lock').hidden=false;document.body.style.overflow='hidden';
+  const k=[1,2,3,4,5,6,7,8,9,lk.mode==='open'?'Forgot?':(LOCK.get()?'Cancel':''),0,'⌫'];
+  $('#lkp').innerHTML=k.map(v=>v===''?'<span></span>':`<button class="${typeof v==='number'?'':'t'}" data-k="${v}" aria-label="${v==='⌫'?'Delete':v}">${v}</button>`).join('');
+  $('#lkp').querySelectorAll('button').forEach(b=>b.onclick=()=>lockKey(b.dataset.k));
+  lockPaint();
+}
+function lockHide(){$('#lock').hidden=true;document.body.style.overflow='';lockedAt=0}
+function lockFail(msg){lk.code='';const d=$('#lkd');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');navigator.vibrate?.(120);lockPaint(msg,true)}
+async function lockKey(k){
+  if(k==='⌫'){lk.code=lk.code.slice(0,-1);return lockPaint()}
+  if(k==='Cancel')return lockHide();
+  if(k==='Forgot?')return lockForgot();
+  if(!/^\d$/.test(k)||lk.code.length>=4)return;
+  lk.code+=k;lockPaint();if(lk.code.length<4)return;
+  await new Promise(r=>setTimeout(r,120));
+  if(lk.mode==='open'){if(await hashCode(lk.code)===LOCK.get()?.h)lockHide();else lockFail('Wrong code — try again')}
+  else if(lk.mode==='set'){lk.first=lk.code;lk.code='';lk.mode='again';lockPaint()}
+  else if(lk.code===lk.first){LOCK.set({h:await hashCode(lk.code)});lockHide();toast('Code saved');if(view==='settings')render()}
+  else{lk.mode='set';lk.first='';lockFail('Codes did not match — choose again')}
+}
+function lockForgot(){
+  $('#lkp').hidden=true;$('#lkf').hidden=false;
+  $('#lkf').innerHTML=`<input id="lkq" autocomplete="off" placeholder="Your partner's name"><button class="pri" id="lkqy">Reset code</button><button class="ghost" id="lkqn" style="color:#ffd8c4">Back</button>`;
+  lockPaint('Who is your partner at the stall?');
+  $('#lkqn').onclick=()=>lockShow('open');
+  $('#lkqy').onclick=()=>{if($('#lkq').value.trim().toLowerCase()===String(S.nameB).trim().toLowerCase())lockShow('set');else lockPaint('That is not it',true)};
+  $('#lkq').focus();
+}
+addEventListener('keydown',e=>{if($('#lock').hidden||!$('#lkf').hidden)return;if(/^\d$/.test(e.key))lockKey(e.key);else if(e.key==='Backspace')lockKey('⌫')});
+// lock again after the app sits in the background for 2 minutes
+let lockedAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lockedAt=Date.now();else if(LOCK.get()&&lockedAt&&Date.now()-lockedAt>120000&&$('#lock').hidden)lockShow('open')});
+
 /* ---------- start ---------- */
-loadLocal();render();status();
+loadLocal();render();status();lockShow();
 addEventListener('storage',e=>{if(e.key===KEY){loadLocal();if(!editing())keep(render)}});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
